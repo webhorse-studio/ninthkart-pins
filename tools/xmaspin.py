@@ -73,8 +73,19 @@ def offer_pin(pages,hook,kicker,badge,old,new,ends,cta='Instant download',pal='g
     _center(d,foot,F('Pacifico.ttf',38),W/2,1384,(120,90,60))
     return im.convert('RGB')
 
+def fit(img,size):
+    W,H=size; bgi=img.resize((W,H),Image.BICUBIC) if False else None
+    sc=min(W/img.width,H/img.height); w,h=int(img.width*sc),int(img.height*sc)
+    cov=max(W/img.width,H/img.height); cw,ch=int(img.width*cov)+2,int(img.height*cov)+2
+    b=img.resize((cw,ch),Image.BICUBIC).crop(((cw-W)//2,(ch-H)//2,(cw-W)//2+W,(ch-H)//2+H)).filter(ImageFilter.GaussianBlur(28))
+    b=Image.blend(b,Image.new('RGB',(W,H),(0,0,0)),0.18)
+    b.paste(img.resize((w,h),Image.LANCZOS),((W-w)//2,(H-h)//2)); return b
 def build(s):
     badge=None
     if s.get('pct'): badge=(str(s['pct'])+'%','OFF')
     elif s.get('badge'): badge=tuple(s['badge'])
-    return offer_pin(s['images'],s['hook'],s['kicker'],badge,s.get('old'),s['price'],s.get('ends'),cta=s.get('cta','Instant download'),pal=s.get('palette','green'),seed=s.get('seed',1),foot=s.get('footer','Print at home tonight'))
+    im=offer_pin(s['images'],s['hook'],s['kicker'],badge,s.get('old'),s['price'],s.get('ends'),cta=s.get('cta','Instant download'),pal=s.get('palette','green'),seed=s.get('seed',1),foot=s.get('footer','Print at home tonight'))
+    r=s.get('ratio')
+    if r=='4:5': im=fit(im,(1080,1350))
+    elif r=='9:16': im=fit(im,(1080,1920))
+    return im
