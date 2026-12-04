@@ -41,7 +41,7 @@ def offer_pin(pages,hook,kicker,badge,old,new,ends,cta='Instant download',pal='g
     W,H=1000,1500; im=_bg(W,H,pal,seed); d=ImageDraw.Draw(im)
     _center(d,kicker,F('Pacifico.ttf',50),W/2,60,(255,214,120))
     y=130
-    for ln in hook.split('\n'):
+    for ln in hook.replace('\\n','\n').split('\n'):
         _center(d,ln,F('LilitaOne.ttf',112),W/2,y,(255,255,255)); y+=116
     imgs=[Image.open(p if os.path.exists(p) else io.BytesIO(_get(p if p.startswith('http') else RAW+p))) for p in pages]
     if len(imgs)>=3:
@@ -58,7 +58,7 @@ def offer_pin(pages,hook,kicker,badge,old,new,ends,cta='Instant download',pal='g
         d.ellipse([170-112,560-112,170+112,560+112],outline=(255,255,255),width=4)
         top,bot=badge
         _center(d,top,F('LilitaOne.ttf',98 if len(top)<=3 else 72),170,500 if len(top)<=3 else 515,(255,255,255))
-        _center(d,bot,F('LilitaOne.ttf',58 if len(bot)<=4 else 40),170,598 if len(bot)<=4 else 610,(255,225,140))
+        _center(d,bot,F('LilitaOne.ttf',58 if len(bot)<=4 else 34),170,598 if len(bot)<=4 else 614,(255,225,140))
     band=Image.new('RGBA',(W,250),(0,0,0,0)); bd=ImageDraw.Draw(band); bd.rounded_rectangle([40,0,W-40,250],radius=44,fill=(255,248,235,255))
     im.alpha_composite(band,(0,1210)); d=ImageDraw.Draw(im)
     fn=F('LilitaOne.ttf',96)
