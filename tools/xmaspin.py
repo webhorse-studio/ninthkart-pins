@@ -31,30 +31,32 @@ def _burst(d,cx,cy,R,r,pts,fill,outline):
     d.polygon(poly,fill=fill,outline=outline)
 def _center(d,txt,font,cx,y,fill,stroke=0,sf=None):
     w=d.textlength(txt,font=font); d.text((cx-w/2,y),txt,font=font,fill=fill,stroke_width=stroke,stroke_fill=sf)
-def offer_pin(pages,hook,kicker,pct,old,new,ends,cta='Instant download',pal='green',seed=1,badge_word='OFF'):
+def offer_pin(pages,hook,kicker,pct,old,new,ends,cta='Instant download',pal='green',seed=1,badge_word='OFF',foot='Print at home tonight'):
     W,H=1000,1500; im=_bg(W,H,pal,seed); d=ImageDraw.Draw(im)
-    _center(d,kicker,F('Pacifico.ttf',54),W/2,70,(255,214,120))
-    lines=hook.split('\n'); y=140
-    for ln in lines:
-        _center(d,ln,F('LilitaOne.ttf',118),W/2,y,(255,255,255),stroke=0); y+=122
+    _center(d,kicker,F('Pacifico.ttf',50),W/2,60,(255,214,120))
+    y=130
+    for ln in hook.split('\n'):
+        _center(d,ln,F('LilitaOne.ttf',112),W/2,y,(255,255,255)); y+=116
     imgs=[Image.open(io.BytesIO(_get(RAW+p))) for p in pages]
-    spec=[(-9,60,560,520),(8,540,560,470),(0,300,640,560)] if len(imgs)>=3 else [(-6,120,600,520),(7,420,600,520)]
-    order=[0,1,2][:len(imgs)]
-    for i in order:
-        ang,x,wd,ypos=spec[i] if len(imgs)>=3 else spec[i]
-        c=_card(imgs[i],wd,ang); im.alpha_composite(c,(int(x- (c.width-wd)/2 if len(imgs)<3 else (x-c.width/2+wd/2 if i==2 else x)),ypos))
+    if len(imgs)>=3:
+        plan=[(imgs[0],-8,440,290,600),(imgs[1],8,440,715,600),(imgs[2],0,520,500,520)]
+    elif len(imgs)==2:
+        plan=[(imgs[0],-7,500,330,560),(imgs[1],6,500,675,540)]
+    else:
+        plan=[(imgs[0],0,560,500,520)]
+    for p,ang,wd,cx,top in plan:
+        c=_card(p,wd,ang); im.alpha_composite(c,(int(cx-c.width/2),top))
     d=ImageDraw.Draw(im)
-    _burst(d,800,610,175,148,18,(200,30,60),(255,255,255))
-    d.ellipse([800-132,610-132,800+132,610+132],outline=(255,255,255),width=4)
-    _center(d,str(pct)+'%',F('LilitaOne.ttf',112),800,538,(255,255,255))
-    _center(d,badge_word,F('LilitaOne.ttf',66),800,642,(255,225,140))
-    band=Image.new('RGBA',(W,230),(0,0,0,0)); bd=ImageDraw.Draw(band); bd.rounded_rectangle([40,0,W-40,230],radius=40,fill=(255,248,235,255))
-    im.alpha_composite(band,(0,1190)); d=ImageDraw.Draw(im)
-    f1=F('LilitaOne.ttf',86); f2=F('PoppinsSB.ttf',44)
-    t_old=old; t_new=new; wo=d.textlength(t_old,font=F('PoppinsB.ttf',56)); wn=d.textlength(t_new,font=f1)
-    total=wo+40+wn; x0=W/2-total/2
-    d.text((x0,1215),t_old,font=F('PoppinsB.ttf',56),fill=(150,140,130)); d.line([(x0,1245),(x0+wo,1245)],fill=(176,36,62),width=6)
-    d.text((x0+wo+40,1198),t_new,font=f1,fill=(176,36,62))
-    _center(d,'Sale ends '+ends+'  ·  '+cta,F('PoppinsSB.ttf',40),W/2,1320,(30,70,52))
-    _center(d,'Print at home tonight',F('Pacifico.ttf',40),W/2,1372,(120,90,60))
+    _burst(d,170,560,150,128,18,(200,30,60),(255,255,255))
+    d.ellipse([170-112,560-112,170+112,560+112],outline=(255,255,255),width=4)
+    _center(d,str(pct)+'%',F('LilitaOne.ttf',98),170,500,(255,255,255))
+    _center(d,badge_word,F('LilitaOne.ttf',58),170,598,(255,225,140))
+    band=Image.new('RGBA',(W,250),(0,0,0,0)); bd=ImageDraw.Draw(band); bd.rounded_rectangle([40,0,W-40,250],radius=44,fill=(255,248,235,255))
+    im.alpha_composite(band,(0,1210)); d=ImageDraw.Draw(im)
+    fo=F('PoppinsB.ttf',54); fn=F('LilitaOne.ttf',96)
+    wo=d.textlength(old,font=fo); wn=d.textlength(new,font=fn); x0=W/2-(wo+36+wn)/2
+    d.text((x0,1232),old,font=fo,fill=(150,140,130)); d.line([(x0-4,1268),(x0+wo+4,1268)],fill=(176,36,62),width=6)
+    d.text((x0+wo+36,1215),new,font=fn,fill=(176,36,62))
+    _center(d,'Sale ends '+ends+'  |  '+cta,F('PoppinsSB.ttf',36),W/2,1336,(30,70,52))
+    _center(d,foot,F('Pacifico.ttf',38),W/2,1384,(120,90,60))
     return im.convert('RGB')
