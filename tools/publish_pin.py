@@ -18,6 +18,7 @@ RAW = 'https://raw.githubusercontent.com/webhorse-studio/ninthkart-pins/main/'
 WORK = '/home/user/nk/pins'
 os.makedirs(WORK, exist_ok=True)
 V2 = ('M', 'Z', 'N', 'F', 'I')
+XMAS = ('X',)
 
 
 def _get(url, dest, fresh=False):
@@ -51,7 +52,7 @@ def render_pin(spec, name, archive=True):
         sc = scenes[spec['scene']]
         s['scene_data'] = sc
         s['background'] = _get(RAW + 'bg/' + sc['file'], os.path.join(WORK, 'scene_' + sc['file']))
-    mod = _load('pin_v2' if layout in V2 else 'pin_maker')
+    mod = _load('xmaspin' if layout in XMAS else ('pin_v2' if layout in V2 else 'pin_maker'))
     img = mod['build'](s)
     out = os.path.join(WORK, name + '.png')
     img.save(out, optimize=True)
